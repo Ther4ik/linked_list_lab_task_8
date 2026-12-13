@@ -1,0 +1,19 @@
+# Build directories
+build/
+cmake-build-*/
+
+# Visual Studio
+.vs/
+*.sln
+*.vcxproj*
+*.user
+
+# Compiled files
+*.exe
+*.obj
+*.pdb
+*.ilk
+
+# IDE
+.idea/
+.vscode/
