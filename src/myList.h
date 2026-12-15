@@ -1,6 +1,10 @@
 #ifndef _MYLIST_H_
 #define _MYLIST_H_
 
+#include <iostream>
+#include <stdexcept>
+#include <utility>
+
 template <typename T>
 class myList
 {
@@ -10,19 +14,78 @@ private:
         T data;
         Node* next;
 
-        Node(const T& value, Node* nextNode = nullptr) : data(value), next(nextNode) {}
-    };
+        // конструктор копирования значения
+        Node(const T& value, Node* nextNode = nullptr): data(value), next(nextNode) {}
 
+        // конструктор перемещения значения
+        Node(T&& value, Node* nextNode = nullptr): data(std::move(value)), next(nextNode) {}
+    };
 
     Node* head;
 
 public:
-    myList() { head = nullptr; }
-    ~myList() { clear(); }
+    myList() noexcept { head = nullptr; }
+    ~myList() noexcept { clear(); }
 
 
-	myList(const myList&) = delete;
-	myList& operator=(const myList&) = delete;
+    myList(const myList& other): head(nullptr) 
+    {
+        Node* tail = nullptr;  // указатель на узел
+
+        try   // на случай если не хватит память при создании узла списка
+        {
+            Node* current = other.head;
+
+            while (current != nullptr) {
+                Node* newNode = new Node(current->data);
+
+                if (head == nullptr)
+                    head = newNode;     
+                else
+                    tail->next = newNode;    // указываем, что поле некс теперь должно хранить адрес следующего узла
+
+                tail = newNode;
+                current = current->next;
+            }
+        }
+        catch (...) 
+        {
+            clear();
+            throw;
+        }
+    }
+
+    myList& operator=(const myList& other) 
+    {
+        if (this != &other) 
+        {
+            myList temp(other);
+            swap(temp);
+        }
+
+        return *this;
+    }
+
+    myList(myList&& other) noexcept: head(other.head) { other.head = nullptr; }
+
+    myList& operator=(myList&& other) noexcept 
+    {
+        if (this != &other) 
+        {
+            clear();
+
+            head = other.head;
+            other.head = nullptr;
+        }
+
+        return *this;
+    }
+
+    void swap(myList& other) noexcept 
+    {
+        std::swap(head, other.head);
+    }
+
 
 	void push_front(const T& value) 
     {
@@ -30,9 +93,35 @@ public:
         head = newNode;
     }
 
+    void push_front(T&& value) 
+    {
+        Node* newNode = new Node(std::move(value), head);
+        head = newNode;
+    }
+
     void push_back(const T& value) 
     {
         Node* newNode = new Node(value);
+
+        if (empty()) 
+        {
+            head = newNode;
+            return;
+        }
+
+        Node* current = head;
+
+        while (current->next != nullptr) 
+        {
+            current = current->next;
+        }
+
+        current->next = newNode;
+    }
+
+    void push_back(T&& value) 
+    {
+        Node* newNode = new Node(std::move(value));
 
         if (empty()) 
         {
