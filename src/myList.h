@@ -24,6 +24,53 @@ private:
     Node* head;
 
 public:
+    class iterator
+    {
+    private:
+        Node* current_ = nullptr;
+
+    public:
+        iterator() = default;
+        explicit iterator(Node* current) : current_(current) {}
+
+        T& operator*() const
+        {
+            return current_->data;
+        }
+
+        T* operator->() const
+        {
+            return &(current_->data);
+        }
+
+        iterator& operator++()              // префиксный инкремент: ++it  
+        {
+            current_ = current_->next;
+            return *this;
+        }
+    
+        iterator operator++(int)            // постфиксный инкремент: it++
+        {
+            iterator copy(*this);
+            ++(*this);
+            return copy;
+        }
+
+        friend bool operator==(const iterator& first, const iterator& second)
+        {
+            return first.current_ == second.current_;
+        }
+
+        friend bool operator!=(const iterator& first, const iterator& second)
+        {
+            return first.current_ != second.current_;
+        }
+    };
+
+    iterator begin() { return iterator(head); }
+
+    iterator end() { return iterator(nullptr); }
+
     myList() noexcept { head = nullptr; }
     ~myList() noexcept { clear(); }
 
