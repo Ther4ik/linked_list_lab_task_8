@@ -4,6 +4,7 @@
 #include <iostream>
 #include <stdexcept>
 #include <utility>
+#include <unordered_set>
 
 template <typename T>
 class myList
@@ -28,6 +29,7 @@ public:
     {
     private:
         Node* current_ = nullptr;
+        friend class myList<T>;
 
     public:
         iterator() = default;
@@ -73,7 +75,6 @@ public:
 
     myList() noexcept { head = nullptr; }
     ~myList() noexcept { clear(); }
-
 
     myList(const myList& other): head(nullptr) 
     {
@@ -196,6 +197,19 @@ public:
         delete temp;
     }
 
+    iterator erase_after(iterator prev)     // связь узлов после удаления 
+    {
+        if (prev.current_ == nullptr || prev.current_->next == nullptr)
+            throw std::out_of_range("No element to erase after this iterator");
+
+
+        Node* temp = prev.current_->next;
+        prev.current_->next = temp->next;
+        delete temp;
+
+        return iterator(prev.current_->next);
+    }
+
 	bool empty() const { return head == nullptr; }
 
 	void clear()            // очистка списка
@@ -228,6 +242,33 @@ public:
             current = current->next;
         }
         std::cout << std::endl;
+    }
+
+    void removeDuplicates()
+    {
+        std::unordered_set<T> seen;
+
+        iterator prev = begin();
+        if (prev == end())
+            return;
+
+        seen.insert(*prev);
+
+        iterator current = prev;
+        current++;
+
+        while (current != end())
+        {
+            auto result = seen.insert(*current);
+
+            if (!result.second)
+                current = erase_after(prev);
+            else
+            {
+                prev = current;
+                current++;
+            }
+        }
     }
 };
 
