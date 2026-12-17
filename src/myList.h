@@ -8,18 +8,16 @@
 
 template <typename T>
 class myList
-{
+{   
 private:
     struct Node
     {
         T data;
         Node* next;
 
-        // конструктор копирования значения
-        Node(const T& value, Node* nextNode = nullptr): data(value), next(nextNode) {}
+        Node(const T& value, Node* nextNode = nullptr): data(value), next(nextNode) {}                                  // конструктор копирования значения
 
-        // конструктор перемещения значения
-        Node(T&& value, Node* nextNode = nullptr): data(std::move(value)), next(nextNode) {}
+        Node(T&& value, Node* nextNode = nullptr): data(std::move(value)), next(nextNode) {}                          // конструктор перемещения значения
     };
 
     Node* head;

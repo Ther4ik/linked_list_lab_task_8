@@ -1,25 +1,63 @@
 #include "myList.h"
-#include "iostream"
+#include <iostream>
+#include <sstream>
+#include <string>
 
 int main()
 {
-	std::cout << "\n===== REMOVE DUPLICATES =====\n";
+    const int numberOfTests = 3;
 
-	myList<int> numbers;
+    for (int test = 1; test <= numberOfTests;)
+    {
+        myList<int> numbers;
 
-	numbers.push_back(1);
-	numbers.push_back(3);
-	numbers.push_back(3);
-	numbers.push_back(2);
-	numbers.push_back(3);
-	numbers.push_back(1);
-	numbers.push_back(4);
+        std::string line;
 
-	std::cout << "Before: ";
-	numbers.print();
+        std::cout << "\n========== TEST " << test << " / " << numberOfTests << " ==========\n";
 
-	numbers.removeDuplicates();
+        std::cout << "Enter integers separated by spaces: ";
 
-	std::cout << "After: ";
-	numbers.print();
+        std::getline(std::cin, line);
+         
+        std::istringstream input(line);                  // преобразуем строку в поток для чтения
+
+        std::string token;
+        bool validInput = true;
+         
+        while (input >> token)                                 // считываем числа по одному
+        {
+            std::istringstream tokenInput(token);
+
+            int value;
+            char extra;
+
+            if (!(tokenInput >> value) || (tokenInput >> extra))                                 // проверяем, что токен содержит ровно одно целое число
+            {
+                validInput = false;
+                break;
+            }
+
+            numbers.push_back(value);
+        }
+
+        if (!validInput)
+        {
+            std::cout << "Invalid input! Please enter integers only.\n";
+            continue;
+        }
+
+        std::cout << "\nBefore: ";
+        numbers.print();
+
+        numbers.removeDuplicates();
+
+        std::cout << "After:  ";
+        numbers.print();
+
+        test++;
+    }
+
+    std::cout << "\nAll tests finished!\n";
+
+    return 0;
 }
